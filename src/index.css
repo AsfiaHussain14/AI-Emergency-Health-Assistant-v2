@@ -1,0 +1,81 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: #f4f7fb;
+}
+
+nav {
+  background-color: #0f172a;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+
+main {
+  text-align: center;
+  padding: 40px;
+}
+
+input {
+  width: 350px;
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid gray;
+}
+
+button {
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+button:hover {
+  background-color: #1d4ed8;
+}
+
+.symptom-container {
+  text-align: center;
+  margin-top: 40px;
+}
+
+.result-box {
+  width: 60%;
+  margin: 30px auto;
+  padding: 20px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  white-space: pre-line;
+}
+
+
+.banner {
+  background: linear-gradient(90deg, #1976d2, #42a5f5);
+  color: white;
+  padding: 18px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.banner p {
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.disclaimer {
+  margin-top: 25px;
+  padding: 15px;
+  background: #fff8e1;
+  border-left: 5px solid #f57c00;
+  border-radius: 8px;
+  color: #5d4037;
+  font-size: 14px;
+  line-height: 1.6;
+}
