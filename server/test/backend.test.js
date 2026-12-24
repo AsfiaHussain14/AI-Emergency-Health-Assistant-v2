@@ -17,7 +17,7 @@ test("Gemini uses server-side key, stateless request and extracts text", async (
   const outcome = await analyzeWithGemini("fictional example", {
     apiKey: "test-only", model: "test-model",
     fetchImpl: async (url, init) => {
-      assert.equal(url, "https://generativelanguage.googleapis.com/v1beta/interactions");
+      assert.equal(url, "https://generativelanguage.googleapis.com/v1/interactions");
       assert.equal(init.headers["x-goog-api-key"], "test-only");
       assert.equal(JSON.parse(init.body).store, false);
       assert.equal(JSON.parse(init.body).input, "fictional example");
