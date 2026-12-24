@@ -2,12 +2,8 @@ function Hero() {
   return (
     <main>
       <h1>AI Emergency Health Assistant</h1>
-
-      <p>
-        Get instant AI-powered first aid guidance during emergencies.
-      </p>
-
-      <button>Analyze Symptoms</button>
+      <p>Explore general first-aid information using fictional educational scenarios.</p>
+      <a href="#symptom-form" className="hero-link">Explore the demo</a>
     </main>
   );
 }
