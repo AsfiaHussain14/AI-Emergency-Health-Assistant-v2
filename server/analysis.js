@@ -17,31 +17,39 @@ const systemInstruction = "You are an educational health-information assistant f
 
 export async function analyzeWithGemini(symptoms, { apiKey, model, fetchImpl = fetch }) {
   if (!apiKey || !model) throw new Error("Gemini is not configured");
-  const response = await fetchImpl("https://generativelanguage.googleapis.com/v1beta/interactions", {
+  const response = await fetchImpl("https://generativelanguage.googleapis.com/v1/interactions", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "x-goog-api-key": apiKey,
-      "Api-Revision": "2026-05-20"
+      "x-goog-api-key": apiKey
     },
     body: JSON.stringify({
       model,
       input: symptoms,
       system_instruction: systemInstruction,
       store: false,
-      generation_config: { max_output_tokens: 500 }
+      generation_config: { max_output_tokens: 1000, thinking_level: "minimal" }
     }),
-    signal: AbortSignal.timeout(20000)
+    signal: AbortSignal.timeout(45000)
   });
-  if (!response.ok) throw new Error("Gemini request failed");
+  if (!response.ok) {
+    console.warn("Gemini HTTP status:", Number(response.status) || "unknown");
+    throw new Error("Gemini request failed");
+  }
   const data = await response.json();
-  if (data.status !== "completed") throw new Error("Gemini response incomplete");
+  if (data.status !== "completed") {
+    console.warn("Gemini did not complete");
+    throw new Error("Gemini response incomplete");
+  }
   const result = (data.steps || [])
     .filter(step => step.type === "model_output")
     .flatMap(step => step.content || [])
     .filter(part => part.type === "text" && typeof part.text === "string")
     .map(part => part.text)
     .join("\n").trim();
-  if (!result) throw new Error("Gemini returned no text");
+  if (!result) {
+    console.warn("Gemini returned no model text");
+    throw new Error("Gemini returned no text");
+  }
   return { kind: "educational", result: result + "\n\nEducational information only. If this is a real health concern, seek professional advice; in an emergency, contact local emergency services." };
 }
