@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
-import { rateLimit } from "express-rate-limit";
+import { rateLimit, ipKeyGenerator } from "express-rate-limit";
+import { isIP } from "node:net";
 import { analyzeWithGemini, validateQuery, urgentResult } from "./analysis.js";
 import { validUsername, validPassword, hashPassword, verifyPassword } from "./auth.js";
 import { getDb, issueSession, currentSession, useQuota } from "./db.js";
@@ -15,8 +16,13 @@ app.use("/api", (req, res, next) => {
   next();
 });
 
-const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 15, standardHeaders: true, legacyHeaders: false, message: { error: "Too many account attempts. Try later." } });
-const analysisLimiter = rateLimit({ windowMs: 60 * 1000, limit: 12, standardHeaders: true, legacyHeaders: false, message: { error: "Too many requests. If this is urgent, contact local emergency services now." } });
+// Vercel supplies the client IP in its platform-managed header; use the socket locally.
+const limiterKey = req => {
+  const forwarded = process.env.VERCEL ? req.get("x-vercel-forwarded-for") : undefined;
+  return ipKeyGenerator(forwarded && isIP(forwarded) ? forwarded : req.ip || req.socket.remoteAddress || "unknown");
+};
+const authLimiter = rateLimit({ keyGenerator: limiterKey, windowMs: 15 * 60 * 1000, limit: 15, standardHeaders: true, legacyHeaders: false, message: { error: "Too many account attempts. Try later." } });
+const analysisLimiter = rateLimit({ keyGenerator: limiterKey, windowMs: 60 * 1000, limit: 12, standardHeaders: true, legacyHeaders: false, message: { error: "Too many requests. If this is urgent, contact local emergency services now." } });
 
 app.get("/api/health", (req,res) => res.json({ status: "ok" }));
 
@@ -71,9 +77,10 @@ app.post("/api/analyze", analysisLimiter, async (req,res) => {
   try {
     answer = await analyzeWithGemini(symptoms.trim(), {
       apiKey: process.env.GEMINI_API_KEY,
-      model: process.env.GEMINI_MODEL || "gemini-helium"
+      model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite"
     });
-  } catch {
+  } catch (error) {
+    console.warn("Gemini generation failed:", error.name === "TimeoutError" ? "timeout" : "request or response error");
     return res.status(502).json({ error: "AI service unavailable. Seek professional care for real concerns." });
   }
   if (saveActivity === true) {
