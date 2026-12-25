@@ -79,3 +79,15 @@ button:hover {
   font-size: 14px;
   line-height: 1.6;
 }
+/* Small additions for account and API demo controls. */
+.symptom-container { max-width: 820px; margin: 24px auto; padding: 0 16px 32px; box-sizing: border-box; }
+.account-panel, .analysis-form { background: white; border: 1px solid #e1e7ef; border-radius: 12px; margin: 20px 0; padding: 20px; text-align: left; }
+.account-panel label:not(.check-label), .analysis-form label:not(.check-label) { display: block; margin: 12px 0; font-weight: 600; }
+.account-panel label > input:not([type=checkbox]), textarea { display: block; box-sizing: border-box; width: 100%; margin-top: 6px; padding: 12px; border: 1px solid #aab6c5; border-radius: 8px; font: inherit; }
+.check-label { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; margin: 14px 0; line-height: 1.5; }
+.check-label input { width: auto; margin-top: 4px; }
+.secondary-button { background: #e5edf8; color: #143154; margin: 8px; }
+.secondary-button:hover { background: #d0dff2; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+.result-box { width: auto; text-align: left; overflow-wrap: anywhere; }
+.hero-link { display: inline-block; text-decoration: none; background: #2563eb; color: white; padding: 12px 25px; border-radius: 8px; }
